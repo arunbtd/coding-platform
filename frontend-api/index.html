@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Geass - API Integration Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1em;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        .output {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        .info {
+            color: #667eea;
+        }
+
+        .status {
+            padding: 10px 15px;
+            background: #e7f3ff;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .status.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .problems-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .problem-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .problem-item:hover {
+            background: #f9f9f9;
+        }
+
+        .problem-item strong {
+            color: #667eea;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .difficulty.easy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .difficulty.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difficulty.hard {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Code Geass Backend API</h1>
+            <p>Frontend Integration Demo - Vanilla JavaScript</p>
+        </div>
+
+        <div class="grid">
+            <!-- Authentication Section -->
+            <div class="card">
+                <h2>🔐 Authentication</h2>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="authEmail" placeholder="user@example.com" />
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="authPassword" placeholder="Password" />
+                </div>
+
+                <button class="button" onclick="loginDemo()">Login</button>
+                <button class="button" onclick="logoutDemo()" style="margin-top: 10px; opacity: 0.7;">Logout</button>
+
+                <div id="authOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Signup Section -->
+            <div class="card">
+                <h2>📝 Sign Up</h2>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="John Doe" />
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" placeholder="john@example.com" />
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Password" />
+                </div>
+
+                <button class="button" onclick="signupDemo()">Create Account</button>
+
+                <div id="signupOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Problems Section -->
+            <div class="card">
+                <h2>📚 Problems</h2>
+
+                <button class="button" onclick="loadAllProblemsDemo()">Load All Problems</button>
+
+                <div id="problemsList" class="problems-list" style="display: none; margin-top: 15px;"></div>
+                <div id="problemsOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Code Execution -->
+            <div class="card">
+                <h2>▶️ Run Code</h2>
+
+                <div class="form-group">
+                    <label>Language</label>
+                    <select id="codeLanguage">
+                        <option value="cpp">C++</option>
+                        <option value="py">Python</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Code</label>
+                    <textarea id="codeInput" placeholder="// Your code here"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Input</label>
+                    <textarea id="codeTestInput" placeholder="Test input here" style="min-height: 50px;"></textarea>
+                </div>
+
+                <button class="button" onclick="runCodeDemo()">Run Code</button>
+
+                <div id="codeOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Problem Check -->
+            <div class="card">
+                <h2>✅ Submit Solution</h2>
+
+                <div class="form-group">
+                    <label>Problem Slug</label>
+                    <input type="text" id="problemSlug" placeholder="two-sum" />
+                </div>
+
+                <div class="form-group">
+                    <label>Language</label>
+                    <select id="submitLanguage">
+                        <option value="cpp">C++</option>
+                        <option value="py">Python</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Solution Code</label>
+                    <textarea id="solutionCode" placeholder="// Your solution here"></textarea>
+                </div>
+
+                <button class="button" onclick="submitSolutionDemo()">Submit & Check</button>
+
+                <div id="submitOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card">
+                <h2>🏆 Leaderboard</h2>
+
+                <button class="button" onclick="loadLeaderboardDemo()">Load Leaderboard</button>
+
+                <div id="leaderboardList" style="display: none; margin-top: 15px; max-height: 300px; overflow-y: auto;"></div>
+                <div id="leaderboardOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- User Profile -->
+            <div class="card">
+                <h2>👤 My Profile</h2>
+
+                <button class="button" onclick="loadUserProfileDemo()">Load Profile</button>
+
+                <div id="profileOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- Add Problem (Admin) -->
+            <div class="card">
+                <h2>➕ Add Problem (Admin)</h2>
+
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="newProblemTitle" placeholder="Problem Title" />
+                </div>
+
+                <div class="form-group">
+                    <label>Difficulty</label>
+                    <select id="newProblemDifficulty">
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="newProblemDesc" placeholder="Problem description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Input Format</label>
+                    <textarea id="newProblemInput" placeholder="Input format" style="min-height: 50px;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Expected Output</label>
+                    <textarea id="newProblemOutput" placeholder="Expected output" style="min-height: 50px;"></textarea>
+                </div>
+
+                <button class="button" onclick="addProblemDemo()">Add Problem</button>
+
+                <div id="addProblemOutput" class="output" style="display: none;"></div>
+            </div>
+
+            <!-- System Status -->
+            <div class="card">
+                <h2>🔍 System Status</h2>
+
+                <div id="statusInfo" style="margin-top: 20px;">
+                    <p><strong>Backend URL:</strong> <span class="info">http://localhost:8000</span></p>
+                    <p><strong>Token Storage:</strong> <span class="info">localStorage</span></p>
+                    <p><strong>CORS Enabled:</strong> <span class="success">✓ Yes</span></p>
+                    <p><strong>Authentication Status:</strong> <span id="authStatus" class="error">Not logged in</span></p>
+                </div>
+
+                <button class="button" onclick="checkAuthStatus()" style="margin-top: 20px;">Check Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import APIService from './api.js';
+        import TokenManager from './tokenManager.js';
+
+        // Make functions globally accessible for onclick handlers
+        window.loginDemo = async function() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const output = document.getElementById('authOutput');
+
+            if (!email || !password) {
+                showOutput(output, 'Please enter email and password', 'error');
+                return;
+            }
+
+            const result = await APIService.login(email, password);
+            showOutput(output, JSON.stringify(result, null, 2), result.success ? 'success' : 'error');
+            if (result.success) {
+                setTimeout(() => checkAuthStatus(), 500);
+            }
+        };
+
+        window.logoutDemo = function() {
+            APIService.logout();
+            document.getElementById('authOutput').style.display = 'none';
+            setTimeout(() => checkAuthStatus(), 500);
+        };
+
+        window.signupDemo = async function() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const output = document.getElementById('signupOutput');
+
+            if (!name || !email || !password) {
+                showOutput(output, 'Please fill all fields', 'error');
+                return;
+            }
+
+            const result = await APIService.signup(name, email, password);
+            showOutput(output, JSON.stringify(result, null, 2), result.success ? 'success' : 'error');
+        };
+
+        window.loadAllProblemsDemo = async function() {
+            const output = document.getElementById('problemsOutput');
+            const list = document.getElementById('problemsList');
+
+            const result = await APIService.getAllProblems();
+            if (result.success) {
+                showOutput(output, `Loaded ${result.data.length} problems`, 'success');
+                displayProblems(result.data, list);
+            } else {
+                showOutput(output, result.error, 'error');
+            }
+        };
+
+        window.runCodeDemo = async function() {
+            const lang = document.getElementById('codeLanguage').value;
+            const code = document.getElementById('codeInput').value;
+            const input = document.getElementById('codeTestInput').value;
+            const output = document.getElementById('codeOutput');
+
+            if (!code) {
+                showOutput(output, 'Please enter code', 'error');
+                return;
+            }
+
+            const result = await APIService.runCode(lang, code, input);
+            showOutput(output, JSON.stringify(result.data, null, 2), result.success ? 'success' : 'error');
+        };
+
+        window.submitSolutionDemo = async function() {
+            const slug = document.getElementById('problemSlug').value;
+            const lang = document.getElementById('submitLanguage').value;
+            const code = document.getElementById('solutionCode').value;
+            const output = document.getElementById('submitOutput');
+
+            if (!slug || !code) {
+                showOutput(output, 'Please enter problem slug and code', 'error');
+                return;
+            }
+
+            const result = await APIService.checkProblem(slug, lang, code);
+            showOutput(output, JSON.stringify(result.data, null, 2), result.success ? 'success' : 'error');
+        };
+
+        window.loadLeaderboardDemo = async function() {
+            const output = document.getElementById('leaderboardOutput');
+            const list = document.getElementById('leaderboardList');
+
+            const result = await APIService.getLeaderboard();
+            if (result.success) {
+                showOutput(output, `Loaded leaderboard`, 'success');
+                displayLeaderboard(result.data, list);
+            } else {
+                showOutput(output, result.error, 'error');
+            }
+        };
+
+        window.loadUserProfileDemo = async function() {
+            const output = document.getElementById('profileOutput');
+
+            const result = await APIService.getUser();
+            if (result.success) {
+                showOutput(output, JSON.stringify(result.data, null, 2), 'success');
+            } else {
+                showOutput(output, result.error, 'error');
+            }
+        };
+
+        window.addProblemDemo = async function() {
+            const title = document.getElementById('newProblemTitle').value;
+            const difficulty = document.getElementById('newProblemDifficulty').value;
+            const description = document.getElementById('newProblemDesc').value;
+            const input = document.getElementById('newProblemInput').value;
+            const output = document.getElementById('newProblemOutput').value;
+            const resultOutput = document.getElementById('addProblemOutput');
+
+            if (!title || !description || !input || !output) {
+                showOutput(resultOutput, 'Please fill all fields', 'error');
+                return;
+            }
+
+            const result = await APIService.addProblem({
+                title, difficulty, description, input, output
+            });
+
+            showOutput(resultOutput, JSON.stringify(result, null, 2), result.success ? 'success' : 'error');
+        };
+
+        window.checkAuthStatus = function() {
+            const statusSpan = document.getElementById('authStatus');
+            if (TokenManager.isAuthenticated()) {
+                statusSpan.className = 'success';
+                statusSpan.textContent = '✓ Logged in';
+            } else {
+                statusSpan.className = 'error';
+                statusSpan.textContent = '✗ Not logged in';
+            }
+        };
+
+        function showOutput(element, text, type) {
+            element.innerHTML = `<span class="${type}">${escapeHtml(text)}</span>`;
+            element.style.display = 'block';
+        }
+
+        function displayProblems(problems, container) {
+            container.innerHTML = problems.map(p => `
+                <div class="problem-item">
+                    <strong>${p.title}</strong>
+                    <span class="difficulty ${p.difficulty.toLowerCase()}">${p.difficulty}</span>
+                    <div style="font-size: 0.9em; color: #666; margin-top: 5px;">
+                        Status: <strong>${p.action}</strong>
+                    </div>
+                </div>
+            `).join('');
+            container.style.display = 'block';
+        }
+
+        function displayLeaderboard(users, container) {
+            container.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #667eea;">
+                            <th style="text-align: left; padding: 8px;">Rank</th>
+                            <th style="text-align: left; padding: 8px;">Name</th>
+                            <th style="text-align: right; padding: 8px;">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${users.map(u => `
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 8px;"><strong>#${u.rank}</strong></td>
+                                <td style="padding: 8px;">${u.name}</td>
+                                <td style="padding: 8px; text-align: right; color: #667eea;"><strong>${u.score}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.style.display = 'block';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Check auth status on page load
+        window.checkAuthStatus();
+    </script>
+</body>
+</html>
