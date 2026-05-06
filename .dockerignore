@@ -1,0 +1,12 @@
+.git
+.env
+node_modules
+frontend
+frontend-api
+codes
+playground
+backend.log
+backend.err
+*.log
+*.err
+npm-debug.log*

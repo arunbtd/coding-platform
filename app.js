@@ -85,7 +85,7 @@ app.get("/", (req, res) => {
 
 
 if (require.main === module) {
-  app.listen(Port, () => console.log(`http://localhost:${Port}`));
+  app.listen(Port, "0.0.0.0", () => console.log(`http://localhost:${Port}`));
 }
 
 module.exports = app;
